@@ -1,14 +1,91 @@
-{% extends 'events/base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHub — Participant Registration</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: #f1f5f9; min-height: 100vh; color: #0f172a; }
+        .navbar { background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); padding: 16px 48px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15); }
+        .navbar-brand { color: #ffffff; font-size: 22px; font-weight: 800; text-decoration: none; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+        .brand-dot { width: 10px; height: 10px; background: #38bdf8; border-radius: 50%; display: inline-block; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; margin-left: 16px; font-weight: 600; font-size: 14px; padding: 9px 18px; border-radius: 8px; transition: all 0.2s; }
+        .nav-links a:hover { color: #ffffff; background: rgba(255,255,255,0.1); }
+        .nav-links a.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4); }
+        .hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; padding: 40px 20px 80px; text-align: center; }
+        .hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .hero p { color: #bfdbfe; font-size: 15px; max-width: 500px; margin: 0 auto; }
+        .main-wrapper { max-width: 540px; margin: -50px auto 50px; padding: 0 20px; }
+        .stats-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+        .stat-box { background: #ffffff; padding: 14px 18px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #e2e8f0; }
+        .stat-num { font-size: 22px; font-weight: 800; color: #1e3a8a; }
+        .stat-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .card { background: #ffffff; border-radius: 16px; box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; overflow: hidden; }
+        .card-header { padding: 22px 28px; border-bottom: 1px solid #f1f5f9; background: #ffffff; }
+        .card-header h2 { font-size: 18px; font-weight: 700; color: #0f172a; }
+        .card-header span { font-size: 13px; color: #64748b; }
+        .card-body { padding: 28px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; color: #334155; text-transform: uppercase; letter-spacing: 0.3px; }
+        input, select { width: 100%; padding: 12px 15px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; transition: all 0.2s; background: #f8fafc; color: #0f172a; }
+        input:focus, select:focus { outline: none; border-color: #2563eb; background: #ffffff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+        .btn-submit { width: 100%; padding: 14px; background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 6px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45); }
+        .alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-left: 4px solid #dc2626; padding: 13px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500; }
+        .errorlist { list-style: none; color: #dc2626; font-size: 13px; margin-top: 5px; font-weight: 500; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="{% url 'register' %}"><span class="brand-dot"></span> EventHub</a>
+    <div class="nav-links">
+        <a class="active" href="{% url 'register' %}">Register</a>
+        <a href="{% url 'participants_list' %}">Participants</a>
+    </div>
+</nav>
 
-{% block content %}
-<div class="container">
-    <div class="form-box">
-        <h2 style="margin-bottom: 20px;">Event Registration</h2>
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn">Complete Registration</button>
-        </form>
+<div class="hero">
+    <h1>Event Registration Portal</h1>
+    <p>Reserve your seat for upcoming workshops, conferences, and community events.</p>
+</div>
+
+<div class="main-wrapper">
+    <div class="stats-bar">
+        <div class="stat-box">
+            <div class="stat-num">{{ total_events }}</div>
+            <div class="stat-label">Available Events</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num">{{ total_participants }}</div>
+            <div class="stat-label">Registered Attendees</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Attendee Details</h2>
+            <span>Please fill in all required fields below</span>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            {{ field.errors }}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn-submit">Complete Registration</button>
+            </form>
+        </div>
     </div>
 </div>
-{% endblock %}
+</body>
+</html>

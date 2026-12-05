@@ -1,34 +1,98 @@
-{% extends 'events/base.html' %}
-
-{% block content %}
-<div class="container">
-    <div class="header-flex">
-        <h2>Registered Participants</h2>
-        <a href="{% url 'register' %}" class="btn">+ Register New Attendee</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHub — Registered Participants</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: #f1f5f9; min-height: 100vh; color: #0f172a; }
+        .navbar { background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); padding: 16px 48px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15); }
+        .navbar-brand { color: #ffffff; font-size: 22px; font-weight: 800; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .brand-dot { width: 10px; height: 10px; background: #38bdf8; border-radius: 50%; display: inline-block; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; margin-left: 16px; font-weight: 600; font-size: 14px; padding: 9px 18px; border-radius: 8px; transition: all 0.2s; }
+        .nav-links a:hover { color: #ffffff; background: rgba(255,255,255,0.1); }
+        .nav-links a.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4); }
+        .container { max-width: 1040px; margin: 40px auto; padding: 0 20px; }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 10px; margin-bottom: 22px; font-weight: 600; font-size: 14px; }
+        .card { background: #ffffff; border-radius: 16px; box-shadow: 0 15px 35px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; overflow: hidden; }
+        .card-header { padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid #e2e8f0; }
+        .header-title h2 { font-size: 20px; font-weight: 700; color: #0f172a; }
+        .header-title span { font-size: 13px; color: #64748b; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .search-form { display: flex; gap: 8px; }
+        .search-input { padding: 9px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 230px; }
+        .search-input:focus { outline: none; border-color: #2563eb; }
+        .btn-search { background: #0f172a; color: white; border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-add { background: #2563eb; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; transition: 0.2s; }
+        .btn-add:hover { background: #1d4ed8; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; color: #475569; text-align: left; padding: 14px 22px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 16px 22px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #1e293b; }
+        tr:hover td { background: #f8fafc; }
+        .badge { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .empty-msg { text-align: center; padding: 45px; color: #64748b; font-size: 15px; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="{% url 'register' %}"><span class="brand-dot"></span> EventHub</a>
+    <div class="nav-links">
+        <a href="{% url 'register' %}">Register</a>
+        <a class="active" href="{% url 'participants_list' %}">Participants</a>
     </div>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Full Name</th>
-                <th>Email Address</th>
-                <th>Phone Number</th>
-                <th>Event</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for participant in participants %}
-            <tr>
-                <td>{{ participant.full_name }}</td>
-                <td>{{ participant.email }}</td>
-                <td>{{ participant.phone }}</td>
-                <td>{{ participant.event }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="4">No participants registered yet.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+</nav>
+
+<div class="container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header">
+            <div class="header-title">
+                <h2>Registered Participants ({{ total_participants }})</h2>
+                <span>Manage and verify event attendees</span>
+            </div>
+            <div class="header-actions">
+                <form method="GET" class="search-form">
+                    <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Search name, email, event...">
+                    <button type="submit" class="btn-search">Search</button>
+                </form>
+                <a href="{% url 'register' %}" class="btn-add">+ New Registration</a>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Phone Number</th>
+                    <th>Registered Event</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in participants %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ p.full_name }}</strong></td>
+                    <td>{{ p.email }}</td>
+                    <td>{{ p.phone }}</td>
+                    <td><span class="badge">{{ p.event.title }}</span></td>
+                    <td>{{ p.registered_at|date:"M d, Y — H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-msg">No participants found. Click "+ New Registration" to add an attendee.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
-{% endblock %}
+</body>
+</html>
