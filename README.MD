@@ -6,7 +6,7 @@ EventHub is a complete web application built with **Django** for managing events
 1. **Omar Clraxmaan Omar** — Django Setup, Project Structure, & URL Routing
 2. **Ugbad Ali Mahamed** — Database Design, Models (`Event`, `Category`, `Participant`), & Migrations
 3. **Landna Maxamed Maxamud** — Frontend Design, HTML Templates, Navigation Bar, & Custom CSS
-4. **Samira Maxamed Adani** — Participant Registration & Booking, Form Validation, & Status Messages
+4. **Samira Maxamed Adani** — Participant Registration & Booking, Duplicate Email Validation, Search Functionality, & Attendee List
 5. **Cabdikhaliq Maxamuud Japane** — Events CRUD Operations, Search & Category Filtering, & Documentation
 
 ## How to Run Locally
